@@ -10,12 +10,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - A policy rule in the global config or trusted inline options may have only the keys `id`, `source`,
-  `when`, `effect` and `reason`. A rule with any other key, `description` included, is now rejected,
-  and automatic approval stays off until it is fixed. Before, the key was ignored. If you keep notes in
-  a rule, move them to `reason` or a comment.
-- A project rule with an unrecognised key still applies as before, as if the key were not there. A
-  warning on stderr now says how many project rules have one. Rules in the plugin options in
-  `opencode.json` also apply as before, without the warning.
+  `when`, `effect` and `reason`. With any other key, `description` included, automatic approval now
+  stays off until the rule is fixed. An `allow` rule with such a key is also rejected; a `deny`,
+  `manual` or `review` rule still applies, as if the key were not there. Before, the key was ignored.
+  If you keep notes in a rule, move them to `reason` or a comment.
+- A project rule with an unrecognised key is handled as before. A warning on stderr now says how many
+  `deny`, `manual` and `review` rules in the project config have one. Rules in the plugin options in
+  `opencode.json` are also handled as before, without the warning.
 
 ### Fixed
 
