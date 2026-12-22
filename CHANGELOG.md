@@ -7,12 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- A policy rule in the global config or trusted inline options may have only the keys `id`, `source`,
+  `when`, `effect` and `reason`. A rule with any other key, `description` included, is now rejected,
+  and automatic approval stays off until it is fixed. Before, the key was ignored. If you keep notes in
+  a rule, move them to `reason` or a comment.
+- A project rule with an unrecognised key still applies as before, as if the key were not there. A
+  warning on stderr now says how many project rules have one. Rules in the plugin options in
+  `opencode.json` also apply as before, without the warning.
+
 ### Fixed
 
 - V2: a reviewer whose isolation plugin does not load within 15 seconds now says so, instead of only
   "The operation timed out". If `OPENCODE_CONFIG_PROJECT_DISABLE` or its older name
   `OPENCODE_DISABLE_PROJECT_CONFIG` is on, the error names it as the cause. Reviews by OpenCode models
   cannot run with that switch on, and the docs now say so.
+- A project policy rule without a `source`, or with an unknown one, is no longer reported as dropped.
+  It was always applied, because project rules get `source: "project"` when the config is loaded.
 
 ## [3.11.0] - 2026-12-22
 
