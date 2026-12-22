@@ -25,7 +25,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `OPENCODE_DISABLE_PROJECT_CONFIG` is on, the error names it as the cause. Reviews by OpenCode models
   cannot run with that switch on, and the docs now say so.
 - A project policy rule without a `source`, or with an unknown one, is no longer reported as dropped.
-  It was always applied, because project rules get `source: "project"` when the config is loaded.
+  It was never dropped: project rules get `source: "project"` when the config is loaded. An `allow` rule
+  from a project still has no effect.
 
 ## [3.11.0] - 2026-12-22
 
