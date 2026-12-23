@@ -190,11 +190,11 @@ export const PINNED_BLOBS = {
   "src/modules/analysis/shell/shell-lexer-tables.ts":
     "28ef360f747c597e1468eae4227eb6552bb61256",
   "src/modules/analysis/shell/shell-token.ts":
-    "14fe9ec0b1a43a031101e1be2fb57381df17e096",
+    "7a5c9759bd2ffa06e5d5f61dafbe0519fd646d1c",
   "src/modules/analysis/shell/shell-redirections.ts":
     "709ab988ade7f92c1b302ea6baa11abfced9123a",
   "src/modules/analysis/shell/shell-redirection-operators.ts":
-    "545337ac0023100e74c1d405f31971098c471090",
+    "f24a2908479557ebd61b4985f723c6741d798df9",
   "src/modules/analysis/shell/shell-lex-state.ts":
     "cfe90d7c1b44234e23e5b6f71884f55fb48a89a1",
   "src/modules/analysis/shell/shell-quote-scan.ts":

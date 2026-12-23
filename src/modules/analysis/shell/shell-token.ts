@@ -165,7 +165,7 @@ function quotedChars(token: ShellToken): boolean[] {
 
 /** For every character of `token.value`, whether it came from a substitution's
  *  text that the lexer kept whole (an `opaque` span). */
-export function opaqueChars(token: ShellToken): boolean[] {
+function opaqueChars(token: ShellToken): boolean[] {
   const opaque: boolean[] = Array.from(
     { length: token.value.length },
     () => false,

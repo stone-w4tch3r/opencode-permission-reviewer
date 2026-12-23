@@ -13,6 +13,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "The operation timed out". If `OPENCODE_CONFIG_PROJECT_DISABLE` or its older name
   `OPENCODE_DISABLE_PROJECT_CONFIG` is on, the error names it as the cause. Reviews by OpenCode models
   cannot run with that switch on, and the docs now say so.
+- A redirection operator right after a quoted or escaped character is now read where the shell reads
+  it. In `cat "notes">>log` the word is `notes` and the operator is `>>`, as with a space before the
+  operator. Before, a two- or three-character operator there took the last character of the word.
+  `>"a">b` now keeps both of its targets. The emergency brake, the capability facts and the SSH, Git
+  and script evidence all read commands this way.
 
 ## [3.11.0] - 2026-12-22
 
