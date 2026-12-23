@@ -17,20 +17,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   unless a backtick or a `${...}` leaves open where its options end. Where a variable or a substitution
   may be the host, it counts when one of the possible readings runs the script. It also counts when the
   command that reads stdin is itself a variable or a substitution.
-- The reviewer now sees the content of a script redirected into ssh (`ssh host bash < script.sh`), as
-  it does for `cat script.sh | ssh host bash`. A missing file is reported and not rejected.
-  When ssh has both a pipe and a redirection, or several redirections, which one it gets depends on the
-  shell, so the evidence shows them all. The redirected files are listed after the records of the ssh
-  calls, in the space that those leave. A file that does not fit is cut after redaction, and the
-  number of redirections that are not listed is given at the end. The files are listed
-  without their content when the command has a heredoc, a definition or quoted text that may be read as
-  commands, when a private key marker is in the command, a record or a file, or when a piped or
-  redirected file was blocked as a possible credential.
-- The list of URLs in the evidence of a script is now taken from the redacted text, so a URL looks the
-  same there as in the content shown. One that is redacted in full leaves its scheme and host, when it is
-  certain where the host starts and ends. This covers local scripts and scripts on the stdin of ssh.
-- The total limit of the evidence now counts what the evidence providers used. A command that runs one
-  large script and sends another over ssh no longer loses the newest message of the transcript.
+- The SSH evidence now lists the files redirected into ssh (`ssh host bash < script.sh`), with their path
+  and whether a file is there on this machine. Their content is not shown. A missing file is listed and
+  not rejected.
 
 ### Fixed
 
