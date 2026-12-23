@@ -51,21 +51,35 @@ function pushRedirection(
   });
 }
 
+/** A word that is only an empty quote, as the lexer gives it. */
+const EMPTY_WORD: ShellToken = { raw: "''", value: "", spans: [] };
+
+/** Source text of an IO number: bare digits right before the operator. A quote
+ *  or an escape among them makes a word (`"2">`, `2""3>`). The shell removes a
+ *  line continuation before it reads words. */
+const IO_NUMBER = /^(?:[0-9]|\\[\r\n])+[&<>]/;
+
+/** Source text of a word that starts with its operator. In `"">log` an empty
+ *  quoted word comes first, and it leaves no character in the value. */
+const STARTS_WITH_OPERATOR = /^[&<>]/;
+
 /** Push the text before the token's first operator, at `found`, and return
  *  that operator. The text is the target of `pending`, the operator the last
  *  token ended with, when there is one. Otherwise it is a command word, except
- *  that an all-digit prefix is an IO number (`2>`, `10>>`) and joins the
- *  operator. */
+ *  that an IO number (`2>`, `10>>`) joins the operator. */
 function splitLeadingText(
   token: ShellToken,
   found: { index: number; operator: string },
   split: RedirectionSplit,
   pending: string | undefined,
 ): string {
-  if (found.index === 0) return found.operator;
-  const text = sliceToken(token, 0, found.index);
+  if (found.index === 0 && STARTS_WITH_OPERATOR.test(token.raw))
+    return found.operator;
+  const text =
+    found.index === 0 ? EMPTY_WORD : sliceToken(token, 0, found.index);
   if (pending !== undefined) pushRedirection(split, pending, text);
-  else if (/^[0-9]+$/.test(text.value)) return `${text.value}${found.operator}`;
+  else if (IO_NUMBER.test(token.raw) && !hasQuotedChar(text))
+    return `${text.value}${found.operator}`;
   else split.words.push(text);
   return found.operator;
 }
@@ -131,8 +145,6 @@ function endsInEmptyQuote(token: ShellToken): boolean {
   return last?.quoted === true && last.text === "";
 }
 
-const EMPTY_TARGET: ShellToken = { raw: "", value: "", spans: [] };
-
 /**
  * Split shell redirections away from command words. Shell accepts them before,
  * after, or glued to the executable and its arguments (`2>log cmd`,
@@ -173,7 +185,7 @@ function splitTokens(tokens: ShellToken[], split: RedirectionSplit): void {
   for (const token of tokens) {
     pending = splitWord(token, split, pending);
     if (pending === undefined || !endsInEmptyQuote(token)) continue;
-    pushRedirection(split, pending, EMPTY_TARGET);
+    pushRedirection(split, pending, EMPTY_WORD);
     pending = undefined;
   }
 }

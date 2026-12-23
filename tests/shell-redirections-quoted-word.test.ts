@@ -321,3 +321,102 @@ describe("the emergency brake reads both targets", () => {
     }
   });
 });
+
+/** `[word][word] operator:target`: brackets show an empty word. */
+function bracketed(command: string): string {
+  const { tokens, redirections } = normalizeShellRedirections(
+    tokensOf(command),
+  );
+  const words = tokens.map((token) => `[${token.value}]`).join("");
+  return [
+    words,
+    ...redirections.map((found) => `${found.operator}:${found.target}`),
+  ].join(" ");
+}
+
+describe("a number or an empty quote right before an operator", () => {
+  test.each([
+    ['echo "2">log', "[echo][2] >:log"],
+    ["echo '2'>>log", "[echo][2] >>:log"],
+    ["echo \\2>log", "[echo][2] >:log"],
+    ["echo $'2'>log", "[echo][2] >:log"],
+    ['echo $"2">log', "[echo][2] >:log"],
+    ['echo "10">log', "[echo][10] >:log"],
+    ['echo 2""3>log', "[echo][23] >:log"],
+    ['echo "2"3>log', "[echo][23] >:log"],
+    ['echo ""2>log', "[echo][2] >:log"],
+    ["echo 2''>log", "[echo][2] >:log"],
+    ['. "2">| log', "[.][2] >|:log"],
+    ['echo "2"&>log', "[echo][2] &>:log"],
+    ['echo "2">&1', "[echo][2] >&:1"],
+    ['cat "2"<a b', "[cat][2][b] <:a"],
+    ['cat "2"<<<a', "[cat][2] <<<:a"],
+    ['echo "2">a>b', "[echo][2] >:a >:b"],
+    ['cat ""<a', "[cat][] <:a"],
+    ["echo ''>log hi", "[echo][][hi] >:log"],
+    ['echo $"">>log', "[echo][] >>:log"],
+    ['"">log echo', "[][echo] >:log"],
+    ['> "">f echo', "[echo] >: >:f"],
+  ])("%j has a word before the operator", (command, expected) => {
+    expect(bracketed(command)).toBe(expected);
+  });
+
+  test.each([
+    ["echo 2>log", "[echo] 2>:log"],
+    ["echo a 2>>log", "[echo][a] 2>>:log"],
+    ["echo 10>log", "[echo] 10>:log"],
+    ['echo "a" 2>"log"', "[echo][a] 2>:log"],
+    ["echo 2>&1", "[echo] 2>&:1"],
+    ["cat 3<a", "[cat] 3<:a"],
+    ["echo 2\\\n>log", "[echo] 2>:log"],
+    ["echo \\\n>log", "[echo] >:log"],
+  ])("%j has a descriptor, or no word", (command, expected) => {
+    expect(bracketed(command)).toBe(expected);
+  });
+
+  test("a word that ends in a digit stays a word", () => {
+    expect(bracketed("echo a2>log")).toBe("[echo][a2] >:log");
+    expect(bracketed('echo "a"2>log')).toBe("[echo][a2] >:log");
+  });
+
+  test("reads as the form with a space before the operator", () => {
+    for (const word of ['"2"', "'2'", "\\2", '2""3', '""', "''", "a2"])
+      for (const operator of OPERATORS)
+        for (const command of [
+          `echo ${word}${operator}log b`,
+          `> ${word}${operator}log b`,
+        ])
+          expect(bracketed(command)).toBe(
+            bracketed(
+              command.replace(`${word}${operator}`, `${word} ${operator}`),
+            ),
+          );
+  });
+
+  test.each([
+    ['tee "2">log', ["2", "log"]],
+    ["touch \\2>log", ["2", "log"]],
+    ['tee "2">&1', ["2"]],
+    ['rm 2""3>>log', ["23", "log"]],
+    ["tee b 2>log", ["b", "log"]],
+  ])("%j writes %j", (command, targets) => {
+    expect(writesOf(command)).toEqual([targets, targets]);
+  });
+
+  test("the script of a quoted number is run", () => {
+    for (const command of ['. "2">| log', "bash -c '. \"2\">| log'"])
+      expect(
+        analyzeCapability(parseCommand(command), "/work", "/work").executesCode
+          .value,
+      ).toBe(true);
+  });
+
+  test("the emergency brake still reads the target", () => {
+    for (const word of ['"2"', "\\2", '""', "2"])
+      for (const operator of [">", ">>", ">|", "&>"]) {
+        const command = `echo ${word}${operator}/dev/sda`;
+        expect(brake(command)).toBeString();
+        expect(brake(`bash -c '${command}'`)).toBeString();
+      }
+  });
+});

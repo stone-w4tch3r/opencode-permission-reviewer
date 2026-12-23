@@ -20,6 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and script evidence all read commands this way.
 - A redirection target with a space before it now ends at the next operator, with or without quotes.
   `> a>>b` has the targets `a` and `b`, as in the shell. Before, it was one target, `a>>b`.
+- A quoted or escaped number, or an empty quoted word, right before a redirection operator is now a
+  word of the command. In `echo "2">log` the word is `2`. Only a bare number, as in `echo 2>log`, is a
+  descriptor.
 
 ## [3.11.0] - 2026-12-22
 
