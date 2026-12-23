@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `OPENCODE_DISABLE_PROJECT_CONFIG` is on, the error names it as the cause. Reviews by OpenCode models
   cannot run with that switch on, and the docs now say so.
 
+### Changed
+
+- Messages about an invalid setting name the setting and no longer print its value:
+  `emergencyBrake.trustedHosts` entries (now given by position), `enforcementMode`, `escalationMode`,
+  `systemOneEscalation`, `systemOneDenialReview` and `auditPath`. The message about a malformed config
+  file no longer quotes text from the file.
+
 ## [3.11.0] - 2026-12-22
 
 ### Added
