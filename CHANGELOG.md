@@ -13,6 +13,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   "The operation timed out". If `OPENCODE_CONFIG_PROJECT_DISABLE` or its older name
   `OPENCODE_DISABLE_PROJECT_CONFIG` is on, the error names it as the cause. Reviews by OpenCode models
   cannot run with that switch on, and the docs now say so.
+- Evidence files are opened as the shell opens them when a path has `..` after a symbolic link. With
+  `link -> deep/er`, `bash link/../p.sh` and `cd link && bash ../p.sh` run `deep/p.sh`, and the evidence
+  showed `p.sh`. It now shows `deep/p.sh` under its own path. This covers local scripts, files piped to
+  `ssh`, verified ssh scripts and `script command`. After `cd link`, the nearest `package.json` is
+  searched for above the real directory, as npm, pnpm and Bun do.
+- A path with `..` after a folder that does not exist, or after a file, is reported as unavailable
+  instead of showing a file the shell cannot open. For a file piped to `ssh`, a missing folder now
+  gets the existing "does not exist" denial, unless an earlier command may create it. A package script
+  called from a directory that does not exist yet is unavailable too.
+- `node`, `bun`, `deno` and `tsx` may resolve such a path in another way than the shell, so their
+  script is reported as unavailable when the two readings lead to different files.
 
 ## [3.11.0] - 2026-12-22
 
