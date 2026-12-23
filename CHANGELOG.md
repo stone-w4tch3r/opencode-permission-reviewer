@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   searched for above the real directory, as npm, pnpm and Bun do.
 - A path with `..` after a folder that does not exist, or one that uses a file as a folder, is reported
   as unavailable instead of showing a file the shell cannot open. For a file piped to `ssh`, both get
-  the existing "does not exist" denial, unless an earlier command may create the file.
+  the existing "does not exist" denial, unless an earlier command may create the file. Only the path
+  itself counts: after `mkdir -p build && cd build`, `bash ../configure.sh` is still shown.
 - `node` resolves a script path as text from its real working directory, and the evidence now does the
   same for it. `bun`, `deno` and `tsx` may open another file than the shell would, so their script is
   reported as unavailable when the two readings lead to different files.
