@@ -20,9 +20,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   not count. Where a variable or a substitution leaves open what ssh runs, the evidence mostly says that
   the script may run.
 - The SSH evidence now lists the files redirected into ssh (`ssh host bash < script.sh`), with their path
-  and whether a file is there on this machine. Neither their content nor a command written in a path
-  is shown. A missing file is listed and not rejected. The list has at most 2,000 characters, and
-  the total evidence limit grows by as much when there is one.
+  and whether a file is there on this machine, but not their content. Only a path of plain text is
+  written out. A missing file is listed and not rejected. The list has at most 2,000 characters, and the
+  total evidence limit grows by as much.
 
 ### Fixed
 
