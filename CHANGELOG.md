@@ -15,7 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   file no longer repeats the text that the parser quotes from it.
 - The "Missing credentials" message and `doctor` show the variable in `systemOneProvider.apiKeyEnv`
   whole only when it is plainly a name, such as `OPENAI_API_KEY`. Otherwise they show the first four
-  characters, or none of a short value.
+  characters, or none of a short value. The host settings in `doctor --endpoint --json` follow the
+  same rule and give the base URL's origin only.
 
 ### Fixed
 
