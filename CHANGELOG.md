@@ -16,13 +16,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `bash -s`, `python3`, the same inside `docker exec`, `podman exec` and `kubectl exec`, an ssh with no
   remote command, `sudo -i` and `su`. A script that a pipe, heredoc, here-string or redirection gives to
   ssh itself counts. `source /dev/stdin` and a shell with both `-c` and `-s` count too. The `exec`
-  commands count with or without `-i`. An ssh that passes no stdin on, as with `-n`, does not count,
-  unless a backtick or a `${...}` leaves open where its options end. Where a variable or a substitution
-  may be the host, it counts when one of the possible readings runs the script. It also counts when the
-  command that reads stdin is itself a variable or a substitution.
+  commands count with or without `-i`. An ssh with an option such as `-n`, which passes no stdin on, does
+  not count. Where a variable or a substitution leaves open what ssh runs, the evidence mostly says that
+  the script may run.
 - The SSH evidence now lists the files redirected into ssh (`ssh host bash < script.sh`), with their path
-  and whether a file is there on this machine. Their content is not shown. A missing file is listed and
-  not rejected.
+  and whether a file is there on this machine. Neither their content nor a command written in a path
+  is shown. A missing file is listed and not rejected. The list has at most 2,000 characters, and
+  the total evidence limit grows by as much when there is one.
 
 ### Fixed
 
