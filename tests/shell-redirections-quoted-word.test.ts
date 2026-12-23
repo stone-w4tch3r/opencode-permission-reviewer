@@ -1,11 +1,19 @@
 import { describe, expect, test } from "bun:test";
 import { emergencyBrakeReason } from "../src/modules/analysis/brake/emergency-brake.ts";
 import {
+  analyzeCapability,
+  collectWrites,
+} from "../src/modules/analysis/capability/bash-analyzer.ts";
+import { parseCommand } from "../src/modules/analysis/capability/command-parser.ts";
+import {
   type LexBudget,
   MAX_SUBSTITUTION_CHARS,
 } from "../src/modules/analysis/shell/shell-lex-state.ts";
 import { redirectionsIn } from "../src/modules/analysis/shell/shell-redirection-operators.ts";
-import { normalizeShellRedirections } from "../src/modules/analysis/shell/shell-redirections.ts";
+import {
+  heredocPlaceholders,
+  normalizeShellRedirections,
+} from "../src/modules/analysis/shell/shell-redirections.ts";
 import { lexSegments } from "../src/modules/analysis/shell/shell-scanner.ts";
 import type { ShellToken } from "../src/modules/analysis/shell/shell-token.ts";
 import { commandSegments } from "../src/modules/analysis/walk/command-segments.ts";
@@ -21,6 +29,9 @@ function tokensOf(command: string): ShellToken[] {
   };
   return defined(lexSegments(command, budget)[0]).tokens;
 }
+
+const brake = (command: string): string | undefined =>
+  emergencyBrakeReason(request({ metadata: { command } }));
 
 /** The operators of a command that is one word. */
 function operatorsOf(word: string): { index: number; operator: string }[] {
@@ -129,8 +140,6 @@ describe("the words and redirections of a segment", () => {
 });
 
 describe("the emergency brake reads a quoted word before an operator", () => {
-  const brake = (command: string): string | undefined =>
-    emergencyBrakeReason(request({ metadata: { command } }));
   const redirections = [
     ">log",
     "<in",
@@ -158,4 +167,157 @@ describe("the emergency brake reads a quoted word before an operator", () => {
       expect(brake(`rm -rf "a"${to}`)).toBeUndefined();
     },
   );
+});
+
+/** A target after a space with an operator right after it, and every
+ *  redirection the shell reads there. */
+const SPACED_TARGETS: [string, string][] = [
+  ["> a>>f", ">:a >>:f"],
+  ['> "a">>f', ">:a >>:f"],
+  ["> 'a'&>f", ">:a &>:f"],
+  ['> "a">|f', ">:a >|:f"],
+  ["> \\a<>f", ">:a <>:f"],
+  ["< a>f", "<:a >:f"],
+  ['< "a">>f', "<:a >>:f"],
+  ["> a<f", ">:a <:f"],
+  ['2> "a">>f', "2>:a >>:f"],
+  ["&> a>f", "&>:a >:f"],
+  ["> a>b>c", ">:a >:b >:c"],
+  ["> a> b>c", ">:a >:b >:c"],
+  ["> a2>f", ">:a2 >:f"],
+  ['> "a"2>f', ">:a2 >:f"],
+  ['> "2">f', ">:2 >:f"],
+  [">& 2>f", ">&:2 >:f"],
+  ["> a>&2", ">:a >&:2"],
+
+  ['> "$(x)">f', ">:$(x) >:f"],
+  ["> `x`>f", ">:`x` >:f"],
+  ["<<< x>f", "<<<:x >:f"],
+  ['<<< "x">f', "<<<:x >:f"],
+  ['<<<"x">f', "<<<:x >:f"],
+  ["<< E>f", "<<:E >:f"],
+  ["> a<<E", ">:a <<:E"],
+];
+
+describe("a spaced target with an operator right after it", () => {
+  test.each(SPACED_TARGETS)("%s keeps every target", (text, expected) => {
+    expect(split(`echo ${text}`)).toBe(`echo | ${expected}`);
+    expect(split(`${text} echo hi`)).toBe(`echo hi | ${expected}`);
+  });
+
+  test("reads the target alone, with its own quoting", () => {
+    const { redirections } = normalizeShellRedirections(
+      tokensOf('echo > "a">>f 2> b>"c"'),
+    );
+    expect(redirections).toEqual([
+      { operator: ">", target: "a", quoted: true },
+      { operator: ">>", target: "f", quoted: false },
+      { operator: "2>", target: "b", quoted: false },
+      { operator: ">", target: "c", quoted: true },
+    ]);
+  });
+
+  test("an empty quoted target after it takes no word of the command", () => {
+    expect(split("> a<<<'' echo hi")).toBe("echo hi | >:a <<<:");
+    expect(split('> a>"" echo hi')).toBe("echo hi | >:a >:");
+  });
+
+  test("an operator right after a spaced operator has no target to take", () => {
+    expect(split("echo > >f hi")).toBe("echo hi | >:f");
+  });
+
+  test("a heredoc after a spaced target keeps its marker", () => {
+    const { segments } = parseCommand("cat > a<<E\nhi\nE");
+    const { tokens } = defined(segments[0]);
+    expect(
+      normalizeShellRedirections(tokens).redirections.map((r) => r.operator),
+    ).toEqual([">", "<<"]);
+    expect(heredocPlaceholders(tokens)).toEqual([
+      undefined,
+      expect.stringContaining("<HEREDOC:"),
+    ]);
+  });
+
+  test("a quoted target that looks like a heredoc marker is a target", () => {
+    const text = "<HEREDOC:sha256:98ea6e4f216f>";
+    expect(split(`echo > '${text}' hi`)).toBe(`echo hi | >:${text}`);
+    expect(split(`echo > '${text}'>f hi`)).toBe(`echo hi | >:${text} >:f`);
+    expect(split(`echo > ${text} hi`)).toBe("echo hi | ");
+  });
+
+  test("many targets are read in linear time", () => {
+    const start = performance.now();
+    expect(split(`echo ${"> a>b ".repeat(20_000)}`)).toStartWith("echo | ");
+    expect(split(`echo > a${">b".repeat(60_000)}`)).toStartWith("echo | ");
+    expect(performance.now() - start).toBeLessThan(3000);
+  });
+});
+
+/** Runs `command` through the capability analysis, on its own and as a
+ *  command string. */
+function writesOf(command: string): string[][] {
+  return [command, `bash -c '${command}'`].map((text) =>
+    collectWrites(parseCommand(text), "/work", "/work").writes.map(
+      (write) => write.target,
+    ),
+  );
+}
+
+describe("the writes of a spaced target with an operator after it", () => {
+  test.each([
+    ["echo hi > a>>f", ["a", "f"]],
+    ['echo hi > "a">>f', ["a", "f"]],
+    ['echo hi > "a">|f', ["a", "f"]],
+    ['echo hi > "a"&>f', ["a", "f"]],
+    ['echo hi >"a">f', ["a", "f"]],
+    ['echo hi 2> "a">>f', ["a", "f"]],
+    ["echo hi > a>b>c", ["a", "b", "c"]],
+    ["echo hi > a2>f", ["a2", "f"]],
+    ["echo hi > a<f", ["a"]],
+    ["cat < a>f", ["f"]],
+    ['cat < "a">>f', ["f"]],
+    ['cat < "a"<b', []],
+    ['cat <<< "x">f', ["f"]],
+  ])("%s", (command, targets) => {
+    expect(writesOf(command)).toEqual([targets, targets]);
+  });
+
+  test.each([
+    "echo hi > a>>/etc/hosts",
+    'echo hi > "a">>/etc/hosts',
+    'cat < "a">|/etc/hosts',
+    "echo hi > $(echo x)>>/etc/hosts",
+    "echo hi > /etc/hosts>>a",
+  ])("%j is an external write", (command) => {
+    for (const text of [command, `bash -c '${command}'`])
+      expect(
+        analyzeCapability(parseCommand(text), "/work", "/work").actionClass
+          .value,
+      ).toBe("external-write");
+  });
+});
+
+describe("the emergency brake reads both targets", () => {
+  test.each([
+    "echo hi > a>>",
+    'echo hi > "a">>',
+    'echo hi > "a">|',
+    'echo hi > "a"&>',
+    'echo hi 2> "a">',
+    "cat < a>",
+    'cat < "a">>',
+    'cat <<< "a">',
+    "echo hi > a>b>",
+    "echo hi > a2>",
+    "echo hi > $(echo x)>",
+  ])("%s", (command) => {
+    for (const quote of [
+      (text: string): string => text,
+      (text: string): string => `bash -c '${text}'`,
+      (text: string): string => `ssh h '${text}'`,
+    ]) {
+      expect(brake(quote(`${command}/dev/sda`))).toBeString();
+      expect(brake(quote(`${command}/dev/null`))).toBeUndefined();
+    }
+  });
 });

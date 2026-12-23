@@ -192,7 +192,7 @@ export const PINNED_BLOBS = {
   "src/modules/analysis/shell/shell-token.ts":
     "7a5c9759bd2ffa06e5d5f61dafbe0519fd646d1c",
   "src/modules/analysis/shell/shell-redirections.ts":
-    "709ab988ade7f92c1b302ea6baa11abfced9123a",
+    "9dd45fab660c86206490ab9f91d4e5d266d4606a",
   "src/modules/analysis/shell/shell-redirection-operators.ts":
     "f24a2908479557ebd61b4985f723c6741d798df9",
   "src/modules/analysis/shell/shell-lex-state.ts":

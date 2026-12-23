@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   operator. Before, a two- or three-character operator there took the last character of the word.
   `>"a">b` now keeps both of its targets. The emergency brake, the capability facts and the SSH, Git
   and script evidence all read commands this way.
+- A redirection target with a space before it now ends at the next operator, with or without quotes.
+  `> a>>b` has the targets `a` and `b`, as in the shell. Before, it was one target, `a>>b`.
 
 ## [3.11.0] - 2026-12-22
 
