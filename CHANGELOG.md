@@ -13,9 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `emergencyBrake.trustedHosts` entries (now given by position), `enforcementMode`, `escalationMode`,
   `systemOneEscalation`, `systemOneDenialReview` and `auditPath`. A message about a malformed config
   file no longer repeats the text that the parser quotes from it.
-- The "Missing credentials" message shows the variable in `systemOneProvider.apiKeyEnv` whole only when it
-  is plainly a name, such as `OPENAI_API_KEY`. Otherwise it shows the first four characters, or none of a
-  short value.
+- The "Missing credentials" message and `doctor` show the variable in `systemOneProvider.apiKeyEnv`
+  whole only when it is plainly a name, such as `OPENAI_API_KEY`. Otherwise they show the first four
+  characters, or none of a short value.
 
 ### Fixed
 
