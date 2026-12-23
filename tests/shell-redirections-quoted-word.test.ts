@@ -420,3 +420,54 @@ describe("a number or an empty quote right before an operator", () => {
       }
   });
 });
+
+describe("an empty word that leaves the script on stdin", () => {
+  const script = "rm -rf /";
+  const forms = (head: string): string[] => [
+    `${head} ""<<'E'\n${script}\nE`,
+    `${head} "" <<'E'\n${script}\nE`,
+    `${head} ""<<<'${script}'`,
+    `cat <<'E' | ${head} "">log\n${script}\nE`,
+  ];
+
+  test.each(["ssh h", "ssh -t h", "ssh -p 22 u@h --", "autossh -M 0 h"])(
+    "%s with an empty remote command runs its stdin",
+    (head) => {
+      for (const command of forms(head)) expect(brake(command)).toBeString();
+    },
+  );
+
+  test("ssh with a remote command does not", () => {
+    for (const command of [
+      ...forms("ssh h cat"),
+      `ssh h "2"<<'E'\n${script}\nE`,
+      `ssh h "" ""<<'E'\n${script}\nE`,
+    ])
+      expect(brake(command)).toBeUndefined();
+  });
+
+  test.each(["node", "node --", "perl", "ruby -w"])(
+    "%s with an empty operand runs its stdin",
+    (head) => {
+      for (const command of forms(head))
+        expect(
+          analyzeCapability(parseCommand(command), "/work", "/work")
+            .createsAdHocCode.value,
+        ).toBe(true);
+    },
+  );
+
+  // `sudo -i` joins its words into a command line, so the empty one is gone
+  // when the shell reads it.
+  test.each(["sudo -i bash", "sudo -s bash", "bash", "sh -e", "bash --"])(
+    "%s with an empty script name counts as reading stdin",
+    (head) => {
+      for (const command of forms(head)) expect(brake(command)).toBeString();
+    },
+  );
+
+  test("a script name after the empty word is the script", () => {
+    for (const head of ["sudo -i bash", "bash", "bash --"])
+      expect(brake(`${head} "" run.sh<<'E'\n${script}\nE`)).toBeUndefined();
+  });
+});

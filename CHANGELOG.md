@@ -23,6 +23,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - A quoted or escaped number, or an empty quoted word, right before a redirection operator is now a
   word of the command. In `echo "2">log` the word is `2`. Only a bare number, as in `echo 2>log`, is a
   descriptor.
+- `ssh host ""` is now read as an ssh with no remote command, and `node ""`, `perl ""` and `ruby ""` as an
+  interpreter with no script file. All of them read their script from stdin.
+  A shell with an empty script name, as in `bash ""`, also counts as reading stdin.
 
 ## [3.11.0] - 2026-12-22
 

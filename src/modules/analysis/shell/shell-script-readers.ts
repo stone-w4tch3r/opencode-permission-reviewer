@@ -70,15 +70,18 @@ function scanOptions(words: readonly ShellToken[], from: number): OptionScan {
 
 /** Notes the word at `index`. Returns the words it takes after itself, or
  *  `undefined` when it ends the options: `-` and `--` make a following word
- *  an operand, and any other plain word is one. */
+ *  an operand, and any other plain word is one. An empty word is skipped: a
+ *  shell refuses it as a script name, but `sudo -i bash ""` joins its words
+ *  into a command line in which it is gone. */
 function scanWord(
   words: readonly ShellToken[],
   index: number,
   scan: OptionScan,
 ): number | undefined {
   const word = words[index]?.value ?? "";
+  if (word === "") return 0;
   if (word === "-" || word === "--") {
-    scan.operand = index + 1 < words.length;
+    scan.operand = words.slice(index + 1).some((next) => next.value !== "");
     return undefined;
   }
   if (word.startsWith("--")) return longOption(word, scan);

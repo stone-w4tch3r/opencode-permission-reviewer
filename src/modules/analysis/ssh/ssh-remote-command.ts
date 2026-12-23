@@ -11,10 +11,11 @@ import {
 } from "./ssh-value-options.ts";
 
 /** The remote command of the call as one string, or `null` when nothing
- *  follows the options and host. */
+ *  follows the options and host, or only an empty word (`ssh h ""`): ssh starts
+ *  the login shell for both (OpenSSH `ssh.c`). */
 function remoteText(values: readonly string[], call: SshCall): string | null {
   if (call.remoteCommand === undefined) return null;
-  return values.slice(call.remoteCommand).join(" ");
+  return values.slice(call.remoteCommand).join(" ") || null;
 }
 
 /** autossh's remote command in the order given and, when that differs, in

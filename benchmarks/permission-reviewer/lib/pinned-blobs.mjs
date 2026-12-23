@@ -183,7 +183,7 @@ export const PINNED_BLOBS = {
   "src/modules/analysis/walk/env-split-string.ts":
     "f6aa3fdd17c06a50bd56c2b3b554e7c7e534409c",
   "src/modules/analysis/ssh/ssh-remote-command.ts":
-    "ea7dbf3f8ef00362424ec04a06836bd32385c58a",
+    "f903fe6eeaa99bbf88bb49718c6ea556d803b48d",
   "src/modules/analysis/shell/shell-lexer.ts":
     "53ff7d2ff8920f8043827fdaa3fef9a35c946b62",
   "src/utils/element-at.ts": "592422429eaad69ccdfa77a80d61ac4e0ea05453",
@@ -354,7 +354,7 @@ export const PINNED_BLOBS = {
   "src/modules/analysis/shell/shell-script-feed-input.ts":
     "6e67848b3f532af35f39c86ab7869a36bbeaa3b8",
   "src/modules/analysis/shell/shell-script-readers.ts":
-    "6be003b106f5104fe88d8f0c8feb9856c7edb4c8",
+    "e0b6f53ea18883da24692085708b00850b2124dd",
   "src/modules/analysis/shell/shell-stdin-source.ts":
     "8851d6f0d31fec5cb93313f471adf2a22a412634",
   "src/modules/analysis/walk/operand-tail-index.ts":
@@ -370,7 +370,7 @@ export const PINNED_BLOBS = {
   "src/modules/analysis/capability/walk-feeds.ts":
     "94958a379117aff663dfd3cd8ceba7719d5fe726",
   "src/modules/analysis/walk/interpreter-stdin.ts":
-    "880b67e3a46da4792ca707726c7baa714522fe89",
+    "83476ee94213816d07cb55728570969132be0280",
   "src/modules/analysis/capability/heredoc/heredoc-body-collector.ts":
     "db31cc860c995be55b8dd1a79e4e66c63afc5c0a",
   "src/modules/analysis/capability/command-line-directories.ts":
